@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1+2+3+… = -1/12? | An Interactive Math Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04060e;
+  --bg2:#080d1a;
+  --bg3:#0e1527;
+  --surface:#111827;
+  --surface2:#1a2438;
+  --border:rgba(99,130,200,0.15);
+  --border2:rgba(99,130,200,0.3);
+  --blue:#3b82f6;
+  --blue2:#60a5fa;
+  --cyan:#22d3ee;
+  --purple:#a855f7;
+  --purple2:#c084fc;
+  --gold:#f59e0b;
+  --gold2:#fcd34d;
+  --rose:#f43f5e;
+  --green:#10b981;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+  --faint:#475569;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;line-height:1.6}
+.mono{font-family:'DM Mono',monospace}
+.syne{font-family:'Syne',sans-serif}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1rem 2rem;backdrop-filter:blur(12px);background:rgba(4,6,14,0.7);border-bottom:1px solid var(--border);transition:all .3s}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;gap:1.5rem}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.mode-toggle{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border2);border-radius:2rem;padding:.25rem;cursor:pointer}
+.mode-btn{padding:.25rem .75rem;border-radius:1.5rem;font-size:.75rem;font-weight:600;transition:all .25s;color:var(--muted);border:none;background:none;cursor:pointer}
+.mode-btn.active{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff}
+
+/* Stars background */
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%;animation:twinkle var(--d) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.1;transform:scale(1)}to{opacity:.8;transform:scale(1.5)}}
+
+/* Sections */
+section{position:relative;z-index:1}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6rem 2rem 4rem}
+.hero-eyebrow{font-size:.8rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .3s ease forwards}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.5rem,6vw,5rem);font-weight:800;line-height:1.1;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .5s ease forwards}
+.hero-title .highlight{background:linear-gradient(135deg,var(--gold),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(1rem,2vw,1.3rem);color:var(--muted);max-width:600px;margin-bottom:3rem;opacity:0;animation:fadeUp .8s .7s ease forwards}
+.hero-cta{display:inline-flex;align-items:center;gap:.75rem;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;padding:.85rem 2rem;border-radius:3rem;font-weight:600;font-size:1rem;text-decoration:none;border:none;cursor:pointer;transition:all .3s;opacity:0;animation:fadeUp .8s .9s ease forwards;box-shadow:0 0 30px rgba(59,130,246,0.4)}
+.hero-cta:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(59,130,246,0.6)}
+.hero-cta svg{width:18px;height:18px}
+
+/* Number line */
+.number-line-wrap{width:100%;max-width:700px;overflow:hidden;margin-bottom:3rem;opacity:0;animation:fadeUp .8s .4s ease forwards}
+.number-line{display:flex;align-items:center;gap:0;position:relative;height:60px}
+.nl-track{position:relative;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--border2),var(--blue),var(--border2),transparent);display:flex;align-items:center}
+.nl-num{position:absolute;transform:translateX(-50%);bottom:10px;font-family:'DM Mono',monospace;font-size:.85rem;color:var(--cyan);transition:all .3s}
+.nl-dot{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);transform:translateX(-50%) translateY(-50%)}
+.nl-ellipsis{position:absolute;right:10px;top:10px;font-size:1.2rem;color:var(--gold);font-weight:700;animation:pulse 2s infinite}
+
+/* Section styles */
+.section-container{max-width:900px;margin:0 auto;padding:5rem 2rem}
+.section-tag{display:inline-flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border2);border-radius:2rem;padding:.35rem .9rem;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.5rem}
+.section-tag.blue{color:var(--cyan);border-color:rgba(34,211,238,.3)}
+.section-tag.purple{color:var(--purple2);border-color:rgba(168,85,247,.3)}
+.section-tag.gold{color:var(--gold2);border-color:rgba(245,158,11,.3)}
+.section-tag.rose{color:#fb7185;border-color:rgba(244,63,94,.3)}
+.section-tag.green{color:#34d399;border-color:rgba(16,185,129,.3)}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:800;line-height:1.2;margin-bottom:1rem}
+.section-body{color:var(--muted);font-size:1.05rem;max-width:650px;margin-bottom:2rem}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;transition:all .3s}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.card-glow-blue{box-shadow:0 0 40px rgba(59,130,246,.08)}
+.card-glow-purple{box-shadow:0 0 40px rgba(168,85,247,.08)}
+.card-glow-gold{box-shadow:0 0 40px rgba(245,158,11,.08)}
+
+/* Step cards - derivation */
+.steps-grid{display:flex;flex-direction:column;gap:1rem}
+.step-card{background:var(--bg2);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;opacity:0;transform:translateY(20px);transition:all .5s}
+.step-card.visible{opacity:1;transform:none}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:.75rem;font-weight:700;margin-bottom:.75rem}
+.step-num.blue{background:rgba(59,130,246,.2);color:var(--blue2)}
+.step-num.purple{background:rgba(168,85,247,.2);color:var(--purple2)}
+.step-num.gold{background:rgba(245,158,11,.2);color:var(--gold2)}
+.step-num.rose{background:rgba(244,63,94,.2);color:#fb7185}
+.math-eq{font-family:'DM Mono',monospace;font-size:1.1rem;color:var(--text);margin:.5rem 0;line-height:1.8}
+.math-eq .term{display:inline-block;transition:all .4s}
+.math-eq .cancel{position:relative;color:var(--rose)}
+.math-eq .cancel::after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:var(--rose);transform:scaleX(0);transition:transform .4s .2s}
+.math-eq .cancel.active::after{transform:scaleX(1)}
+.step-label{font-size:.85rem;color:var(--muted);margin-top:.75rem;font-style:italic}
+.step-badge{display:inline-block;padding:.2rem .6rem;border-radius:.5rem;font-size:.75rem;font-weight:700}
+.badge-warn{background:rgba(245,158,11,.15);color:var(--gold2)}
+.badge-info{background:rgba(59,130,246,.15);color:var(--blue2)}
+.badge-ok{background:rgba(16,185,129,.15);color:#34d399}
+.badge-bad{background:rgba(244,63,94,.15);color:#fb7185}
+.reveal-btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;padding:.5rem 1.25rem;background:transparent;border:1px solid var(--border2);border-radius:2rem;color:var(--muted);font-size:.85rem;cursor:pointer;transition:all .25s}
+.reveal-btn:hover{border-color:var(--blue);color:var(--blue2)}
+.result-big{text-align:center;padding:2rem;background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(244,63,94,.1));border:1px solid rgba(245,158,11,.3);border-radius:1.5rem;margin-top:1.5rem}
+.result-eq{font-family:'DM Mono',monospace;font-size:clamp(1.5rem,4vw,2.5rem);font-weight:700;background:linear-gradient(135deg,var(--gold),var(--rose));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.shock-emoji{font-size:2rem;display:block;margin-bottom:.5rem;animation:bounce 1s infinite}
+
+/* Warning section */
+#warning{background:linear-gradient(180deg,var(--bg) 0%,rgba(244,63,94,.04) 50%,var(--bg) 100%)}
+.warning-banner{background:linear-gradient(135deg,rgba(244,63,94,.15),rgba(245,158,11,.1));border:1px solid rgba(244,63,94,.4);border-radius:1.5rem;padding:2rem;text-align:center;margin-bottom:2rem}
+.warning-banner h2{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:#fb7185;margin-bottom:.5rem}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0}
+@media(max-width:600px){.demo-grid{grid-template-columns:1fr}}
+.demo-card{background:var(--bg2);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;cursor:pointer;transition:all .3s}
+.demo-card:hover{border-color:var(--border2)}
+.demo-card.active-card{border-color:var(--rose);background:rgba(244,63,94,.05)}
+.demo-card h4{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem;color:var(--muted)}
+.grouping-display{font-family:'DM Mono',monospace;font-size:.95rem;line-height:2;transition:all .3s}
+.group-bracket{color:var(--gold);font-weight:700}
+.result-line{margin-top:.75rem;font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:700;padding:.5rem;border-radius:.5rem;text-align:center}
+.res-zero{background:rgba(34,211,238,.1);color:var(--cyan)}
+.res-one{background:rgba(168,85,247,.1);color:var(--purple2)}
+.rule-violation{background:var(--bg3);border:1px solid var(--border);border-radius:1rem;padding:1.25rem;margin:.75rem 0;display:flex;gap:1rem;align-items:flex-start}
+.rule-icon{font-size:1.25rem;flex-shrink:0}
+.rule-title{font-size:.9rem;font-weight:600;color:#fb7185;margin-bottom:.25rem}
+.rule-text{font-size:.85rem;color:var(--muted)}
+
+/* Reality / Zeta section */
+#reality{background:linear-gradient(180deg,var(--bg) 0%,rgba(168,85,247,.04) 50%,var(--bg) 100%)}
+.zeta-container{position:relative}
+.canvas-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:1.25rem;padding:1rem;overflow:hidden}
+canvas{width:100%;display:block;border-radius:.75rem}
+.zeta-annotation{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+.ann-chip{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);border-radius:2rem;padding:.35rem .9rem;font-size:.8rem}
+.ann-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.analytic-card{background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(59,130,246,.08));border:1px solid rgba(168,85,247,.3);border-radius:1.25rem;padding:1.5rem;margin-top:1.5rem}
+.analytic-title{font-size:1.1rem;font-weight:700;color:var(--purple2);margin-bottom:.75rem}
+
+/* Playground */
+#playground{background:linear-gradient(180deg,var(--bg) 0%,rgba(59,130,246,.04) 50%,var(--bg) 100%)}
+.playground-controls{background:var(--bg2);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;margin-bottom:1.5rem}
+.control-row{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin-bottom:1rem}
+.ctrl-label{font-size:.85rem;font-weight:600;color:var(--muted);min-width:80px}
+.slider-wrap{flex:1;min-width:150px}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:var(--surface2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));cursor:pointer;border:2px solid var(--bg)}
+.ctrl-val{font-family:'DM Mono',monospace;font-size:.9rem;font-weight:700;color:var(--cyan);min-width:60px;text-align:right}
+.toggle-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.tog-btn{padding:.4rem 1rem;border-radius:2rem;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.8rem;font-weight:600;cursor:pointer;transition:all .25s}
+.tog-btn.active{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;border-color:transparent}
+.partial-sum-display{text-align:center;padding:1.5rem;background:var(--bg2);border:1px solid var(--border);border-radius:1.25rem;margin-top:1rem}
+.partial-val{font-family:'DM Mono',monospace;font-size:2rem;font-weight:700;transition:all .3s}
+.partial-val.diverging{background:linear-gradient(135deg,var(--rose),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.partial-val.converging{background:linear-gradient(135deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.partial-sub{font-size:.85rem;color:var(--muted);margin-top:.25rem}
+
+/* Quiz */
+#quiz{background:var(--bg2)}
+.quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:1.5rem;padding:2rem;margin-bottom:1.5rem}
+.quiz-q{font-size:1.1rem;font-weight:600;margin-bottom:1.25rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.6rem}
+.quiz-opt{padding:.75rem 1.1rem;border-radius:.75rem;border:1px solid var(--border);background:var(--bg2);cursor:pointer;font-size:.95rem;text-align:left;transition:all .25s;color:var(--text)}
+.quiz-opt:hover{border-color:var(--blue);background:rgba(59,130,246,.05)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(16,185,129,.1);color:#34d399}
+.quiz-opt.wrong{border-color:var(--rose);background:rgba(244,63,94,.1);color:#fb7185}
+.quiz-feedback{margin-top:1rem;padding:1rem;border-radius:.75rem;font-size:.9rem;display:none}
+.quiz-feedback.show{display:block}
+.quiz-feedback.ok{background:rgba(16,185,129,.1);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+.quiz-feedback.fail{background:rgba(244,63,94,.1);color:#fb7185;border:1px solid rgba(244,63,94,.3)}
+.quiz-score{text-align:center;padding:1.5rem;background:linear-gradient(135deg,rgba(59,130,246,.1),rgba(168,85,247,.1));border:1px solid rgba(168,85,247,.3);border-radius:1.25rem;margin-top:1rem;display:none}
+.quiz-score.show{display:block}
+.score-num{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;color:var(--gold2)}
+
+/* Summary */
+#summary{padding-bottom:6rem}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:2rem}
+@media(max-width:600px){.summary-grid{grid-template-columns:1fr}}
+.summary-card{border-radius:1.25rem;padding:1.5rem}
+.sum-no{background:linear-gradient(135deg,rgba(244,63,94,.1),rgba(244,63,94,.05));border:1px solid rgba(244,63,94,.3)}
+.sum-yes{background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(16,185,129,.05));border:1px solid rgba(16,185,129,.3)}
+.sum-icon{font-size:1.75rem;margin-bottom:.75rem}
+.sum-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:.5rem}
+.sum-no .sum-title{color:#fb7185}
+.sum-yes .sum-title{color:#34d399}
+.sum-eq{font-family:'DM Mono',monospace;font-size:.95rem;color:var(--text);margin:.5rem 0;line-height:1.6}
+.sum-note{font-size:.8rem;color:var(--muted);margin-top:.5rem}
+
+/* Physics section */
+.physics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;margin-top:1.5rem}
+.phys-card{background:var(--bg2);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;transition:all .3s}
+.phys-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.phys-icon{width:48px;height:48px;border-radius:.75rem;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;font-size:1.5rem}
+.phys-icon.blue-bg{background:rgba(59,130,246,.15)}
+.phys-icon.purple-bg{background:rgba(168,85,247,.15)}
+.phys-icon.gold-bg{background:rgba(245,158,11,.15)}
+.phys-title{font-weight:700;font-size:.95rem;margin-bottom:.5rem;color:var(--text)}
+.phys-body{font-size:.85rem;color:var(--muted);line-height:1.6}
+
+/* Analogies section */
+.analogy-wrap{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem}
+@media(max-width:600px){.analogy-wrap{grid-template-columns:1fr}}
+.analogy-card{background:var(--bg2);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;position:relative;overflow:hidden}
+.analogy-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.analogy-card.a1::before{background:linear-gradient(90deg,var(--rose),var(--gold))}
+.analogy-card.a2::before{background:linear-gradient(90deg,var(--cyan),var(--purple))}
+.analogy-title{font-weight:700;font-size:.95rem;margin-bottom:.75rem}
+.analogy-body{font-size:.85rem;color:var(--muted);line-height:1.7}
+.analogy-quote{font-style:italic;color:var(--text);margin-top:.75rem;padding:.75rem;background:var(--bg3);border-radius:.75rem;font-size:.85rem}
+
+/* Divider */
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);margin:0}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.95)}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(59,130,246,.2)}50%{box-shadow:0 0 40px rgba(59,130,246,.5)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes scanline{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes numberScroll{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+
+.fade-up{opacity:0;transform:translateY(30px);transition:all .7s ease}
+.fade-up.visible{opacity:1;transform:none}
+
+/* Tooltip */
+.tooltip-wrap{position:relative;display:inline-block;cursor:help}
+.tooltip-wrap .tooltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border2);border-radius:.6rem;padding:.5rem .75rem;font-size:.78rem;color:var(--text);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.tooltip-wrap:hover .tooltip{opacity:1}
+.tooltip-underline{border-bottom:1px dashed var(--blue2);color:var(--blue2)}
+
+/* Vibrating string animation */
+.string-canvas{width:100%;height:120px;display:block}
+
+/* Loading overlay for steps */
+.step-reveal{display:none}
+.step-reveal.shown{display:block}
+
+/* Advanced mode extras */
+body.kid-mode .advanced-only{display:none}
+body.advanced-mode .kid-only{display:none}
+
+/* Scrolled indicator */
+.scroll-indicator{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--faint);font-size:.75rem;animation:bounce 2s infinite}
+.scroll-chevron{width:20px;height:20px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg)}
+
+/* Footer */
+footer{padding:2rem;text-align:center;color:var(--faint);font-size:.8rem;border-top:1px solid var(--border)}
+footer a{color:var(--blue2);text-decoration:none}
+
+/* Partial sums table */
+.sum-table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.85rem}
+.sum-table th{padding:.5rem .75rem;text-align:left;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500}
+.sum-table td{padding:.45rem .75rem;border-bottom:1px solid rgba(99,130,200,.06);font-family:'DM Mono',monospace}
+.sum-table tr:last-child td{border-bottom:none;font-weight:700}
+.sum-table .t-n{color:var(--muted)}
+.sum-table .t-sum{color:var(--gold2)}
+.sum-table .t-zeta{color:var(--cyan)}
+
+/* Vibrating strings SVG */
+@keyframes wave1{0%{d:path("M0,60 Q100,20 200,60 Q300,100 400,60 Q500,20 600,60")}50%{d:path("M0,60 Q100,100 200,60 Q300,20 400,60 Q500,100 600,60")}100%{d:path("M0,60 Q100,20 200,60 Q300,100 400,60 Q500,20 600,60")}}
+@keyframes wave2{0%{d:path("M0,60 Q75,30 150,60 Q225,90 300,60 Q375,30 450,60 Q525,90 600,60")}50%{d:path("M0,60 Q75,90 150,60 Q225,30 300,60 Q375,90 450,60 Q525,30 600,60")}100%{d:path("M0,60 Q75,30 150,60 Q225,90 300,60 Q375,30 450,60 Q525,90 600,60")}}
+
+/* Step-by-step reveal */
+#derivation-steps .step-hidden{opacity:0;height:0;overflow:hidden;padding:0;margin:0;border:none;pointer-events:none;transition:all .4s}
+#derivation-steps .step-shown{opacity:1;height:auto}
+
+/* Glowing number */
+.glow-num{text-shadow:0 0 20px rgba(245,158,11,.8)}
+
+/* Mobile */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .demo-grid{grid-template-columns:1fr}
+  .summary-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body class="kid-mode">
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">∑ -1/12</div>
+  <div class="nav-links">
+    <a href="#intuition">The Trick</a>
+    <a href="#warning">Warning</a>
+    <a href="#reality">The Truth</a>
+    <a href="#playground">Play</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+  <div class="mode-toggle" id="modeToggle" title="Toggle explanation depth">
+    <button class="mode-btn active" id="kidBtn" onclick="setMode('kid')">Kid</button>
+    <button class="mode-btn" id="advBtn" onclick="setMode('advanced')">Advanced</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">A Mathematical Mystery</div>
+  <h1 class="hero-title syne">
+    Does 1+2+3+4+⋯<br>Really Equal <span class="highlight">-1/12</span>?
+  </h1>
+  <p class="hero-sub">A beautiful paradox from the edge of mathematics — explained simply, honestly, and interactively.</p>
+
+  <div class="number-line-wrap">
+    <div class="nl-track" id="nlTrack">
+      <span class="nl-ellipsis">→ ∞</span>
+    </div>
+  </div>
+
+  <a href="#intuition" class="hero-cta">
+    Start Exploring
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </a>
+  <div class="scroll-indicator">
+    <div class="scroll-chevron"></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- INTUITION -->
+<section id="intuition">
+  <div class="section-container">
+    <div class="section-tag blue fade-up">The Fun Trick</div>
+    <h2 class="section-title syne fade-up">The Infamous Derivation</h2>
+    <p class="section-body fade-up">Here's how mathematicians sometimes "derive" this result. Follow along — each step seems reasonable. Then we'll reveal the catch.</p>
+
+    <div class="steps-grid" id="derivation-steps">
+
+      <!-- Step 1 -->
+      <div class="step-card card-glow-blue step-shown fade-up" id="step1">
+        <span class="step-num blue">1</span>
+        <div class="math-eq">
+          <strong style="color:var(--blue2)">S₁</strong> = 1 − 1 + 1 − 1 + 1 − 1 + ⋯
+        </div>
+        <p class="step-label">Called the <strong>Grandi series</strong>. What does it equal? If you stop at an even place: 0. Odd place: 1. So we "average" and say:</p>
+        <div class="math-eq" style="color:var(--gold2);margin-top:.75rem">S₁ = <strong>1/2</strong> <span class="badge-warn badge" style="margin-left:.5rem">informally</span></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card card-glow-purple step-hidden" id="step2">
+        <span class="step-num purple">2</span>
+        <div class="math-eq">
+          <strong style="color:var(--purple2)">S₂</strong> = 1 − 2 + 3 − 4 + 5 − 6 + ⋯
+        </div>
+        <p class="step-label">Now write 2×S₂ by shifting one term and adding:</p>
+        <div style="font-family:'DM Mono',monospace;font-size:.9rem;color:var(--muted);margin:.75rem 0;line-height:2;background:var(--bg3);padding:1rem;border-radius:.75rem">
+          &nbsp; S₂ = 1 − 2 + 3 − 4 + ⋯<br>
+          +&nbsp;S₂ = &nbsp;&nbsp;1 − 2 + 3 − ⋯<br>
+          <div style="height:1px;background:var(--border2);margin:.5rem 0"></div>
+          2S₂ = <span style="color:var(--cyan)">1 − 1 + 1 − 1 + ⋯ = S₁ = 1/2</span>
+        </div>
+        <div class="math-eq" style="color:var(--gold2)">S₂ = <strong>1/4</strong></div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card step-hidden" id="step3">
+        <span class="step-num gold">3</span>
+        <div class="math-eq">
+          <strong style="color:var(--gold2)">S</strong> = 1 + 2 + 3 + 4 + 5 + 6 + ⋯
+        </div>
+        <p class="step-label">The big one! Compute S − S₂:</p>
+        <div style="font-family:'DM Mono',monospace;font-size:.9rem;color:var(--muted);margin:.75rem 0;line-height:2;background:var(--bg3);padding:1rem;border-radius:.75rem">
+          &nbsp;&nbsp;S = 1 + 2 + 3 + 4 + 5 + ⋯<br>
+          −S₂ = 1 − 2 + 3 − 4 + 5 − ⋯<br>
+          <div style="height:1px;background:var(--border2);margin:.5rem 0"></div>
+          S−S₂ = <span style="color:var(--cyan)">0 + 4 + 0 + 8 + 0 + ⋯ = 4S</span>
+        </div>
+        <div class="math-eq" style="color:var(--text)">S − 1/4 = 4S</div>
+        <div class="math-eq" style="color:var(--text)">−3S = 1/4</div>
+      </div>
+
+      <!-- Result -->
+      <div class="step-card step-hidden" id="stepResult">
+        <span class="shock-emoji">🤯</span>
+        <div class="result-big">
+          <div style="font-size:.9rem;color:var(--muted);margin-bottom:.5rem">Therefore…</div>
+          <div class="result-eq">1 + 2 + 3 + 4 + ⋯ = −1/12</div>
+          <div style="font-size:.85rem;color:var(--muted);margin-top:1rem">
+            <span class="badge-warn badge">Wait… what?!</span>
+            <span style="margin-left:.5rem">Adding positive whole numbers gives a negative fraction?</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.5rem" id="step-btns">
+      <button class="reveal-btn" onclick="revealNextStep()" id="nextStepBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        Show next step
+      </button>
+      <button class="reveal-btn" onclick="revealAllSteps()" id="allStepsBtn">
+        Show all
+      </button>
+    </div>
+
+    <div class="card card-glow-purple fade-up" style="margin-top:2rem;background:rgba(168,85,247,.05)">
+      <div style="font-size:.85rem;font-weight:700;color:var(--purple2);margin-bottom:.5rem">🎭 Famous appearances</div>
+      <p style="font-size:.85rem;color:var(--muted)">This result appears in a <span class="tooltip-wrap"><span class="tooltip-underline">Numberphile video</span><span class="tooltip">A popular YouTube channel about math — their -1/12 video has 30M+ views!</span></span> that went viral. It's also referenced in <strong style="color:var(--text)">string theory</strong> and <strong style="color:var(--text)">quantum physics</strong>. But the context matters enormously — which we're about to explain.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WARNING -->
+<section id="warning">
+  <div class="section-container">
+    <div class="section-tag rose fade-up">⚠ Important</div>
+    <h2 class="section-title syne fade-up">This Is NOT a Normal Sum</h2>
+    <p class="section-body fade-up">The derivation above uses sleight-of-hand moves that are <strong style="color:#fb7185">not allowed</strong> with infinite diverging series. Let's see why.</p>
+
+    <div class="warning-banner fade-up">
+      <h2>⚠ The Series Diverges!</h2>
+      <p style="color:var(--muted);font-size:.95rem">In standard mathematics, 1+2+3+4+⋯ does <strong style="color:#fb7185">not</strong> converge to any number — it grows without bound. The manipulations above break fundamental rules.</p>
+    </div>
+
+    <h3 class="syne fade-up" style="font-size:1.2rem;margin-bottom:1rem;font-weight:700">Interactive Demo: Same Series, Different Groupings</h3>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:1rem">Click each grouping to see how the "result" changes — proving the series can't have a real sum:</p>
+
+    <div class="demo-grid fade-up">
+      <div class="demo-card" id="groupA" onclick="showGrouping('A')">
+        <h4>Grouping A</h4>
+        <div class="grouping-display">
+          <span class="group-bracket">(</span>1−1<span class="group-bracket">)</span>+<span class="group-bracket">(</span>1−1<span class="group-bracket">)</span>+<span class="group-bracket">(</span>1−1<span class="group-bracket">)</span>+⋯
+        </div>
+        <div class="result-line res-zero">= 0+0+0+⋯ = <strong>0</strong></div>
+      </div>
+      <div class="demo-card" id="groupB" onclick="showGrouping('B')">
+        <h4>Grouping B</h4>
+        <div class="grouping-display">
+          1+<span class="group-bracket">(</span>−1+1<span class="group-bracket">)</span>+<span class="group-bracket">(</span>−1+1<span class="group-bracket">)</span>+⋯
+        </div>
+        <div class="result-line res-one">= 1+0+0+⋯ = <strong>1</strong></div>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="background:rgba(244,63,94,.04);border-color:rgba(244,63,94,.2);margin-top:1.5rem">
+      <div style="font-weight:700;color:#fb7185;margin-bottom:1rem;font-size:.95rem">The Rules Being Broken:</div>
+
+      <div class="rule-violation">
+        <div class="rule-icon">🚫</div>
+        <div>
+          <div class="rule-title">Rearranging terms of a divergent series</div>
+          <div class="rule-text">The <strong>Riemann rearrangement theorem</strong> says: for a conditionally convergent series, you can rearrange terms to get ANY value you want. For a divergent series, it's even worse — there's no valid sum at all.</div>
+        </div>
+      </div>
+
+      <div class="rule-violation">
+        <div class="rule-icon">🚫</div>
+        <div>
+          <div class="rule-title">Adding divergent series together</div>
+          <div class="rule-text">The trick <em>S − S₂ = 4S</em> treats divergent series as if they were finite numbers. This is like saying ∞ − ∞ = a specific number. It's not defined!</div>
+        </div>
+      </div>
+
+      <div class="rule-violation">
+        <div class="rule-icon">🚫</div>
+        <div>
+          <div class="rule-title">Assuming partial sums converge</div>
+          <div class="rule-text">A series only has a sum if its partial sums <em>converge</em>. For 1+2+3+⋯, partial sums are 1, 3, 6, 10, 15… — they race to infinity, never settling on a value.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-glow-blue fade-up" style="margin-top:1.5rem;background:rgba(34,211,238,.04);border-color:rgba(34,211,238,.2)">
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:.5rem">So why do physicists use it?</div>
+      <p style="font-size:.9rem;color:var(--muted)">Because there IS a rigorous way to assign −1/12 to this series — using a completely different concept called <strong style="color:var(--text)">analytic continuation</strong> of the Riemann zeta function. It's not the same as a sum, but it gives the right answer in physics calculations.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- REALITY -->
+<section id="reality">
+  <div class="section-container">
+    <div class="section-tag purple fade-up">The Real Story</div>
+    <h2 class="section-title syne fade-up">Enter the Riemann Zeta Function</h2>
+    <p class="section-body fade-up">The true origin of −1/12 is a beautiful piece of 19th-century mathematics. Let's build it from scratch.</p>
+
+    <div class="card fade-up" style="margin-bottom:1.5rem">
+      <div style="font-weight:700;font-size:1rem;color:var(--text);margin-bottom:.75rem">What is ζ(s)?</div>
+      <div class="math-eq" style="background:var(--bg2);padding:1rem;border-radius:.75rem;font-size:1.15rem">
+        ζ(s) = 1<sup>−s</sup> + 2<sup>−s</sup> + 3<sup>−s</sup> + 4<sup>−s</sup> + ⋯ = Σ n<sup>−s</sup>
+      </div>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:.75rem">For large values of <em>s</em>, this converges nicely. For example: ζ(2) = 1 + 1/4 + 1/9 + 1/16 + ⋯ = π²/6 ≈ 1.645</p>
+    </div>
+
+    <div class="canvas-wrap fade-up">
+      <canvas id="zetaCanvas" height="280" role="img" aria-label="Graph of the Riemann zeta function showing convergence region and analytic continuation to negative values"></canvas>
+    </div>
+    <div class="zeta-annotation fade-up">
+      <div class="ann-chip"><div class="ann-dot" style="background:#60a5fa"></div><span style="color:var(--muted)">Convergent region (s &gt; 1)</span></div>
+      <div class="ann-chip"><div class="ann-dot" style="background:#a855f7"></div><span style="color:var(--muted)">Analytic continuation</span></div>
+      <div class="ann-chip"><div class="ann-dot" style="background:#f59e0b"></div><span style="color:var(--muted)">ζ(−1) = −1/12</span></div>
+    </div>
+
+    <div class="analytic-card fade-up">
+      <div class="analytic-title">What is analytic continuation? <span class="kid-only">🔍</span></div>
+      <div class="kid-only">
+        <p style="font-size:.9rem;color:var(--muted)">Imagine you have a function that works perfectly in some region — like a recipe that only works above 0°C. <strong style="color:var(--text)">Analytic continuation</strong> is like finding a unique extension of that recipe to work at −10°C too. The values are rigorously defined — but they're NOT the original sum anymore.</p>
+      </div>
+      <div class="advanced-only">
+        <p style="font-size:.9rem;color:var(--muted)">The zeta function ζ(s) = Σn<sup>−s</sup> converges for Re(s) &gt; 1. However, this function has a unique <strong style="color:var(--text)">meromorphic continuation</strong> to all s ∈ ℂ \ {1}. This continuation satisfies the functional equation ζ(s) = 2<sup>s</sup>π<sup>s−1</sup>sin(πs/2)Γ(1−s)ζ(1−s). At s = −1, this gives ζ(−1) = −1/12. Crucially, this is NOT the sum of the series at s = −1 (which diverges) — it's the value of the analytically continued function.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1.5rem">
+      <div class="card card-glow-blue fade-up">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blue2);margin-bottom:.5rem">ζ(2)</div>
+        <div class="mono" style="font-size:1.5rem;color:var(--text);font-weight:700">π²/6</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:.25rem">1 + 1/4 + 1/9 + ⋯</div>
+        <div class="badge-ok badge" style="margin-top:.5rem">Converges normally</div>
+      </div>
+      <div class="card card-glow-purple fade-up">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--purple2);margin-bottom:.5rem">ζ(0)</div>
+        <div class="mono" style="font-size:1.5rem;color:var(--text);font-weight:700">−1/2</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:.25rem">Via analytic continuation</div>
+        <div class="badge-info badge" style="margin-top:.5rem">Extended value</div>
+      </div>
+      <div class="card card-glow-gold fade-up">
+        <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gold2);margin-bottom:.5rem">ζ(−1)</div>
+        <div class="mono glow-num" style="font-size:1.5rem;color:var(--gold2);font-weight:700">−1/12</div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:.25rem">"Sum" of 1+2+3+⋯</div>
+        <div class="badge-warn badge" style="margin-top:.5rem">Not a literal sum!</div>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="margin-top:1.5rem;background:rgba(16,185,129,.04);border-color:rgba(16,185,129,.2)">
+      <div style="font-weight:700;color:#34d399;margin-bottom:.5rem">The key insight</div>
+      <p style="font-size:.9rem;color:var(--muted)">When a physicist writes "1+2+3+⋯ = −1/12", they mean: <em>the analytic continuation of the zeta function at s = −1 equals −1/12</em>. This is a precise, well-defined statement — just not the one you might think it is!</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHY IT MATTERS -->
+<section id="physics">
+  <div class="section-container">
+    <div class="section-tag green fade-up">Why It Matters</div>
+    <h2 class="section-title syne fade-up">Strange Math, Real Results</h2>
+    <p class="section-body fade-up">The most surprising thing? Using this "wrong" answer gives correct predictions in physics. Here's where −1/12 shows up in the real world:</p>
+
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;margin-bottom:1.5rem;overflow:hidden;position:relative" class="fade-up">
+      <div style="font-weight:700;color:var(--cyan);margin-bottom:1rem;font-size:.95rem">Vibrating Strings (String Theory)</div>
+      <canvas id="stringCanvas" class="string-canvas" role="img" aria-label="Animation of vibrating strings with different harmonics"></canvas>
+      <p style="font-size:.85rem;color:var(--muted);margin-top:.75rem">In bosonic string theory, the ground state energy involves summing over all vibrational modes: E ∝ 1+2+3+⋯ Using zeta regularization gives E = −1/12, which correctly predicts that bosonic string theory requires <strong style="color:var(--text)">26 dimensions</strong>.</p>
+    </div>
+
+    <div class="physics-grid">
+      <div class="phys-card fade-up">
+        <div class="phys-icon blue-bg">⚛</div>
+        <div class="phys-title">Casimir Effect</div>
+        <div class="phys-body">Two metal plates placed very close together experience an attractive force from quantum vacuum fluctuations. Calculating this force requires summing over infinite modes — and −1/12 appears in the result. This has been <strong style="color:var(--text)">experimentally confirmed!</strong></div>
+      </div>
+      <div class="phys-card fade-up">
+        <div class="phys-icon purple-bg">〰</div>
+        <div class="phys-title">String Theory Dimensions</div>
+        <div class="phys-body">The mathematics of bosonic strings works out cleanly only in 26 dimensions. This "26" comes directly from a calculation involving ζ(−1) = −1/12. Without zeta regularization, the theory is inconsistent.</div>
+      </div>
+      <div class="phys-card fade-up">
+        <div class="phys-icon gold-bg">∿</div>
+        <div class="phys-title">Quantum Field Theory</div>
+        <div class="phys-body">Many quantum calculations produce divergent sums. Zeta regularization and related techniques (dimensional regularization) are standard tools for extracting finite, physically meaningful answers from what look like infinite messes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ANALOGIES -->
+<section id="analogies">
+  <div class="section-container">
+    <div class="section-tag blue fade-up">Intuition Builders</div>
+    <h2 class="section-title syne fade-up">Two Ways to Understand It</h2>
+
+    <div class="analogy-wrap">
+      <div class="analogy-card a1 fade-up">
+        <div class="analogy-title">🏦 The Clever Accountant</div>
+        <div class="analogy-body">Imagine someone has infinite debt: they owe 1 dollar, then 2, then 3… dollars forever. A regular accountant says: "This is infinite debt. Bankrupt."<br><br>But a <em>very clever</em> accountant uses a special trick to "regularize" the debt and comes up with −1/12 as a useful number for certain calculations — not because the debt is literally that, but because it's the most sensible finite proxy.</div>
+        <div class="analogy-quote">"The regularized value isn't the sum. It's the most natural finite number associated with the series."</div>
+      </div>
+      <div class="analogy-card a2 fade-up">
+        <div class="analogy-title">📐 Extending the Domain</div>
+        <div class="analogy-body">The factorial function n! = 1×2×3×⋯×n only works for positive integers. But mathematicians extended it to the Gamma function Γ(n), which works for any complex number.<br><br>Does Γ(1/2) = √π "make sense"? Not literally as 1/2 factorial — but it's the unique natural extension. Zeta is the same: ζ(−1) is the unique natural extension of the series to s = −1.</div>
+        <div class="analogy-quote">"Just as Γ(1/2) isn't literally a factorial, ζ(−1) isn't literally a sum."</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PLAYGROUND -->
+<section id="playground">
+  <div class="section-container">
+    <div class="section-tag blue fade-up">Interactive</div>
+    <h2 class="section-title syne fade-up">The Partial Sums Playground</h2>
+    <p class="section-body fade-up">See for yourself how the normal partial sums diverge — and how the "zeta regularized" assignment of −1/12 is completely different in nature.</p>
+
+    <div class="playground-controls fade-up">
+      <div class="control-row">
+        <span class="ctrl-label">Terms N</span>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="50" value="10" id="nSlider" oninput="updatePlayground()">
+        </div>
+        <span class="ctrl-val" id="nVal">10</span>
+      </div>
+      <div class="toggle-row">
+        <button class="tog-btn active" id="togNormal" onclick="setMode2('normal')">Normal Sum (diverges)</button>
+        <button class="tog-btn" id="togZeta" onclick="setMode2('zeta')">Zeta Context</button>
+        <button class="tog-btn" id="togBoth" onclick="setMode2('both')">Show Both</button>
+      </div>
+    </div>
+
+    <div style="position:relative;width:100%;height:280px" class="fade-up">
+      <canvas id="playCanvas" height="280" role="img" aria-label="Interactive chart showing partial sums of 1+2+3+..."></canvas>
+    </div>
+
+    <div class="partial-sum-display fade-up" id="partialDisplay">
+      <div style="font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.5rem">Partial sum S(N) = 1+2+3+⋯+N</div>
+      <div class="partial-val diverging" id="partialVal">55</div>
+      <div class="partial-sub" id="partialSub">S(10) = N(N+1)/2 = 55 — and growing to infinity</div>
+    </div>
+
+    <div class="card fade-up" style="margin-top:1.5rem">
+      <div style="font-weight:700;font-size:.9rem;margin-bottom:1rem;color:var(--text)">Partial Sums Table</div>
+      <div style="overflow-x:auto">
+        <table class="sum-table" id="partialTable">
+          <thead>
+            <tr>
+              <th>N</th>
+              <th>S(N) = 1+⋯+N</th>
+              <th>ζ context note</th>
+            </tr>
+          </thead>
+          <tbody id="partialTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="section-container">
+    <div class="section-tag gold fade-up">Challenge</div>
+    <h2 class="section-title syne fade-up">Test Your Understanding</h2>
+    <p class="section-body fade-up">Let's see what you've learned. Pick the best answer for each question:</p>
+
+    <div id="quizContainer"></div>
+    <div class="quiz-score" id="quizScore">
+      <div class="score-num" id="scoreNum">0/4</div>
+      <div style="font-size:1rem;color:var(--muted);margin-top:.5rem" id="scoreMsg"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SUMMARY -->
+<section id="summary">
+  <div class="section-container">
+    <div class="section-tag green fade-up">The Verdict</div>
+    <h2 class="section-title syne fade-up">So What's the Truth?</h2>
+    <p class="section-body fade-up">Here's the honest summary — two worlds, two answers, both valid in their own context:</p>
+
+    <div class="summary-grid">
+      <div class="summary-card sum-no fade-up">
+        <div class="sum-icon">❌</div>
+        <div class="sum-title">Standard Mathematics</div>
+        <div class="sum-eq">1 + 2 + 3 + 4 + ⋯</div>
+        <div class="sum-eq" style="color:#fb7185;font-size:1.2rem;font-weight:700">= ∞ (diverges)</div>
+        <div class="sum-note">The partial sums grow without bound. There is no finite answer. This is the answer to "what is the sum" in the normal sense.</div>
+      </div>
+      <div class="summary-card sum-yes fade-up">
+        <div class="sum-icon">✅</div>
+        <div class="sum-title">Zeta Regularization</div>
+        <div class="sum-eq">ζ(−1) = −1/12</div>
+        <div class="sum-eq" style="color:#34d399;font-size:1.2rem;font-weight:700">precisely defined</div>
+        <div class="sum-note">The Riemann zeta function, analytically continued to s=−1, gives −1/12. This is a rigorous mathematical statement — just not a "sum" in the usual sense.</div>
+      </div>
+    </div>
+
+    <div class="card fade-up" style="margin-top:1.5rem;background:linear-gradient(135deg,rgba(59,130,246,.06),rgba(168,85,247,.06));border-color:rgba(99,130,246,.3)">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:1rem;background:linear-gradient(135deg,var(--blue2),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">The Deeper Lesson</div>
+      <p style="font-size:.95rem;color:var(--muted);line-height:1.8">Mathematics is not one monolithic thing. Different frameworks give different answers to "what does this series equal?" — and <strong style="color:var(--text)">all can be correct</strong> within their own rules. The surprising thing about −1/12 isn't that it's the sum of all positive integers — it's that this specific number appears naturally and usefully in advanced mathematics and physics, arising from a beautifully structured extension of a simple definition.</p>
+      <p style="font-size:.95rem;color:var(--muted);margin-top:.75rem">When Ramanujan wrote 1+2+3+⋯ = −1/12 in his notebooks, he understood this. He was working with <strong style="color:var(--text)">Ramanujan summation</strong> — a rigorous method that gives the same −1/12 via a completely different route.</p>
+    </div>
+
+    <div style="text-align:center;margin-top:3rem;padding:2rem;background:var(--bg2);border:1px solid var(--border);border-radius:1.5rem" class="fade-up">
+      <div style="font-size:3rem;margin-bottom:.75rem">∞</div>
+      <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:.5rem">Mathematics rewards curiosity</div>
+      <p style="font-size:.9rem;color:var(--muted);max-width:500px;margin:0 auto">The best questions in math start with "wait, that can't be right…" — and then lead somewhere beautiful.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built to explain one of math's most misunderstood results. Based on work by Euler, Riemann, and Ramanujan.</p>
+  <p style="margin-top:.5rem">The equation ζ(−1) = −1/12 is rigorously true. The informal derivation above is not a valid proof — but it's a beautiful story.</p>
+</footer>
+
+<script>
+// ===== STARS =====
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const el=document.createElement('div');
+    el.className='star';
+    const size=Math.random()*2.5+0.5;
+    el.style.cssText=`width:${size}px;height:${size}px;background:hsl(${200+Math.random()*100},80%,${60+Math.random()*30}%);left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*5}s;animation-delay:${Math.random()*5}s`;
+    s.appendChild(el);
+  }
+})();
+
+// ===== NUMBER LINE =====
+(function(){
+  const track=document.getElementById('nlTrack');
+  const nums=[1,2,3,4,5,6,7,8,9,10];
+  nums.forEach((n,i)=>{
+    const dot=document.createElement('div');
+    dot.className='nl-dot';
+    dot.style.left=(i/nums.length*80+5)+'%';
+    dot.style.top='50%';
+    track.appendChild(dot);
+
+    const label=document.createElement('span');
+    label.className='nl-num';
+    label.style.left=(i/nums.length*80+5)+'%';
+    label.style.top='-18px';
+    label.textContent=n;
+    label.style.animationDelay=(i*0.1)+'s';
+    label.style.animation='fadeUp 0.5s '+(i*0.1)+'s ease forwards';
+    label.style.opacity='0';
+    track.appendChild(label);
+  });
+})();
+
+// ===== MODE TOGGLE =====
+function setMode(m){
+  document.body.className=m+'-mode';
+  document.getElementById('kidBtn').classList.toggle('active',m==='kid');
+  document.getElementById('advBtn').classList.toggle('active',m==='advanced');
+}
+
+// ===== SCROLL ANIMATIONS =====
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+    }
+  });
+},{threshold:0.1});
+document.querySelectorAll('.fade-up,.step-card').forEach(el=>observer.observe(el));
+
+// ===== STEP REVEAL =====
+const steps=['step2','step3','stepResult'];
+let currentStep=0;
+
+function revealNextStep(){
+  if(currentStep<steps.length){
+    const el=document.getElementById(steps[currentStep]);
+    el.classList.remove('step-hidden');
+    el.classList.add('step-shown');
+    setTimeout(()=>{
+      el.classList.add('visible');
+      el.scrollIntoView({behavior:'smooth',block:'nearest'});
+    },50);
+    currentStep++;
+    if(currentStep>=steps.length){
+      document.getElementById('nextStepBtn').style.display='none';
+    }
+  }
+}
+
+function revealAllSteps(){
+  steps.forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.remove('step-hidden');
+    el.classList.add('step-shown','visible');
+  });
+  currentStep=steps.length;
+  document.getElementById('nextStepBtn').style.display='none';
+  document.getElementById('allStepsBtn').style.display='none';
+}
+
+// ===== GROUPING DEMO =====
+function showGrouping(g){
+  document.getElementById('groupA').classList.toggle('active-card',g==='A');
+  document.getElementById('groupB').classList.toggle('active-card',g==='B');
+}
+
+// ===== ZETA CANVAS =====
+function drawZeta(){
+  const canvas=document.getElementById('zetaCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.offsetWidth||800;
+  canvas.width=W;
+  canvas.height=280;
+  const H=canvas.height;
+
+  ctx.clearRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(99,130,200,0.1)';
+  ctx.lineWidth=1;
+  for(let x=0;x<=W;x+=W/8){
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
+  }
+  for(let y=0;y<=H;y+=H/4){
+    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+  }
+
+  // Axes
+  const originY=H/2;
+  const originX=W*0.2;
+  const scaleX=W*0.6/5; // 5 units width
+  const scaleY=H*0.3;
+
+  ctx.strokeStyle='rgba(148,163,184,0.3)';
+  ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(20,originY);ctx.lineTo(W-20,originY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(originX,10);ctx.lineTo(originX,H-10);ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle='rgba(148,163,184,0.6)';
+  ctx.font='11px DM Mono';
+  ctx.textAlign='center';
+  for(let s=-2;s<=4;s++){
+    const x=originX+s*scaleX;
+    ctx.fillText(s===0?'0':s,x,originY+16);
+    ctx.beginPath();ctx.moveTo(x,originY-4);ctx.lineTo(x,originY+4);
+    ctx.strokeStyle='rgba(148,163,184,0.3)';ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.fillText('s',W-15,originY-5);
+
+  // ζ(s) for s > 1.01 (convergent part)
+  ctx.strokeStyle='#3b82f6';
+  ctx.lineWidth=2.5;
+  ctx.shadowBlur=6;ctx.shadowColor='rgba(59,130,246,0.5)';
+  ctx.beginPath();
+  let first=true;
+  for(let s=1.05;s<=4;s+=0.05){
+    // approximate zeta via partial sums
+    let z=0;
+    for(let n=1;n<=200;n++) z+=Math.pow(n,-s);
+    const x=originX+s*scaleX;
+    const y=originY-z*scaleY*0.5;
+    if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  // Analytic continuation for s < 1 (approximate curve, hand-crafted to match known values)
+  ctx.strokeStyle='#a855f7';
+  ctx.lineWidth=2.5;
+  ctx.shadowColor='rgba(168,85,247,0.5)';
+  ctx.setLineDash([6,4]);
+  ctx.beginPath();
+  // Known: ζ(-1)=-1/12≈-0.083, ζ(0)=-0.5, ζ(-2)=0 (trivial zero)
+  // Draw smooth spline through known values
+  const pts=[
+    {s:-2,v:0},{s:-1,v:-1/12},{s:0,v:-0.5},{s:0.9,v:-8}
+  ];
+  // Parametric smooth curve
+  first=true;
+  for(let s=-2;s<=0.9;s+=0.04){
+    // Interpolate from known analytic continuation values
+    let v;
+    if(s<=-1.5) v=s*0.1+0.1; // approaches 0 near s=-2
+    else if(s<=-0.5){
+      // between ζ(-2)=0 and ζ(0)=-0.5
+      const t=(s+2)/1.5;
+      v=-0.5*t*t;
+    } else if(s<=0){
+      const t=(s+0.5)/0.5;
+      v=-0.5-t*0.3;
+    } else {
+      // diverges toward -∞ as s→1 from left
+      v=-0.8/(1-s+0.1);
+    }
+    const x=originX+s*scaleX;
+    const y=originY-v*scaleY*0.5;
+    if(y<10||y>H-10){first=true;continue;}
+    if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.shadowBlur=0;
+
+  // Mark ζ(-1) = -1/12
+  const markX=originX+(-1)*scaleX;
+  const markV=-1/12;
+  const markY=originY-markV*scaleY*0.5;
+  ctx.fillStyle='#f59e0b';
+  ctx.shadowColor='rgba(245,158,11,0.8)';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(markX,markY,6,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#fcd34d';
+  ctx.font='bold 12px DM Mono';ctx.textAlign='left';
+  ctx.fillText('ζ(−1) = −1/12',markX+10,markY-5);
+
+  // Mark s=1 (pole)
+  const poleX=originX+scaleX;
+  ctx.strokeStyle='rgba(244,63,94,0.6)';
+  ctx.lineWidth=1.5;
+  ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(poleX,10);ctx.lineTo(poleX,H-10);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(244,63,94,0.8)';
+  ctx.font='11px DM Mono';ctx.textAlign='center';
+  ctx.fillText('pole at s=1',poleX,22);
+
+  // Label ζ(2) = π²/6
+  const s2x=originX+2*scaleX;
+  let z2=0;for(let n=1;n<=200;n++) z2+=Math.pow(n,-2);
+  const s2y=originY-z2*scaleY*0.5;
+  ctx.fillStyle='#60a5fa';
+  ctx.beginPath();ctx.arc(s2x,s2y,4,0,Math.PI*2);ctx.fill();
+  ctx.font='11px DM Mono';ctx.textAlign='left';
+  ctx.fillText('ζ(2)=π²/6',s2x+8,s2y-4);
+}
+
+// ===== STRING ANIMATION =====
+function animateStrings(){
+  const canvas=document.getElementById('stringCanvas');
+  const ctx=canvas.getContext('2d');
+  let t=0;
+  function draw(){
+    const W=canvas.offsetWidth||600;
+    canvas.width=W;
+    const H=120;
+    ctx.clearRect(0,0,W,H);
+
+    const strings=[
+      {amp:20,freq:1,color:'#3b82f6',label:'n=1',y:35},
+      {amp:15,freq:2,color:'#a855f7',label:'n=2',y:70},
+      {amp:10,freq:3,color:'#22d3ee',label:'n=3',y:105},
+    ];
+
+    strings.forEach(str=>{
+      ctx.strokeStyle=str.color;
+      ctx.lineWidth=2;
+      ctx.shadowBlur=4;ctx.shadowColor=str.color+'80';
+      ctx.beginPath();
+      for(let x=0;x<=W;x+=2){
+        const y=str.y+str.amp*Math.sin(str.freq*Math.PI*x/W)*Math.sin(t*2+str.freq);
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur=0;
+      ctx.fillStyle=str.color;
+      ctx.font='10px DM Mono';
+      ctx.fillText(str.label,5,str.y-str.amp-3);
+    });
+
+    // Energy label
+    ctx.fillStyle='rgba(245,158,11,0.7)';
+    ctx.font='11px DM Mono';
+    ctx.textAlign='right';
+    ctx.fillText('E ∝ 1+2+3+⋯ → ζ regularize → -1/12',W-10,H-5);
+
+    t+=0.03;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ===== PLAYGROUND =====
+let playMode2='normal';
+
+function setMode2(m){
+  playMode2=m;
+  document.getElementById('togNormal').classList.toggle('active',m==='normal');
+  document.getElementById('togZeta').classList.toggle('active',m==='zeta');
+  document.getElementById('togBoth').classList.toggle('active',m==='both');
+  updatePlayground();
+}
+
+function updatePlayground(){
+  const N=parseInt(document.getElementById('nSlider').value);
+  document.getElementById('nVal').textContent=N;
+
+  const S=N*(N+1)/2;
+  document.getElementById('partialVal').textContent=S.toLocaleString();
+  document.getElementById('partialSub').textContent=`S(${N}) = ${N}×${N+1}/2 = ${S} — and growing toward infinity`;
+
+  // Table
+  const tbody=document.getElementById('partialTbody');
+  tbody.innerHTML='';
+  const rows=[1,2,3,5,10,20,N].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b);
+  rows.forEach(n=>{
+    if(n>N)return;
+    const s=n*(n+1)/2;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td class="t-n">${n}</td><td class="t-sum">${s}</td><td class="t-zeta" style="color:var(--muted)">${n===N?'Partial sum = '+s+' (diverges)':'...'}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Draw chart
+  drawPlayground(N);
+}
+
+function drawPlayground(N){
+  const canvas=document.getElementById('playCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.offsetWidth||800;
+  canvas.width=W;
+  const H=canvas.height;
+
+  ctx.clearRect(0,0,W,H);
+
+  const pad={l:50,r:20,t:20,b:40};
+  const cW=W-pad.l-pad.r;
+  const cH=H-pad.t-pad.b;
+
+  const maxN=N;
+  const maxS=maxN*(maxN+1)/2;
+
+  // Grid
+  ctx.strokeStyle='rgba(99,130,200,0.08)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=pad.t+i*cH/4;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    const val=Math.round(maxS*(1-i/4));
+    ctx.fillStyle='rgba(148,163,184,0.5)';ctx.font='10px DM Mono';ctx.textAlign='right';
+    ctx.fillText(val,pad.l-6,y+4);
+  }
+
+  // X axis labels
+  ctx.fillStyle='rgba(148,163,184,0.5)';ctx.font='10px DM Mono';ctx.textAlign='center';
+  for(let n=1;n<=maxN;n+=Math.max(1,Math.floor(maxN/8))){
+    const x=pad.l+(n-1)*cW/(maxN-1||1);
+    ctx.fillText(n,x,H-pad.b+14);
+  }
+
+  // Draw partial sums (normal)
+  if(playMode2==='normal'||playMode2==='both'){
+    ctx.strokeStyle='#f43f5e';ctx.lineWidth=2.5;
+    ctx.shadowColor='rgba(244,63,94,0.5)';ctx.shadowBlur=4;
+    ctx.beginPath();
+    for(let n=1;n<=maxN;n++){
+      const s=n*(n+1)/2;
+      const x=pad.l+(n-1)*cW/(maxN-1||1);
+      const y=pad.t+cH*(1-s/maxS);
+      n===1?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.stroke();ctx.shadowBlur=0;
+
+    // Dots
+    ctx.fillStyle='#f43f5e';
+    for(let n=1;n<=Math.min(maxN,20);n++){
+      const s=n*(n+1)/2;
+      const x=pad.l+(n-1)*cW/(maxN-1||1);
+      const y=pad.t+cH*(1-s/maxS);
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+    }
+  }
+
+  // Zeta reference line
+  if(playMode2==='zeta'||playMode2==='both'){
+    ctx.strokeStyle='rgba(34,211,238,0.4)';ctx.lineWidth=1.5;
+    ctx.setLineDash([6,4]);
+    ctx.beginPath();
+    const zetaY=pad.t+cH*(1-(-1/12+0.5)/1.5); // scaled for visibility
+    // Draw horizontal line at some visible position to represent ζ(-1)=-1/12
+    const refY=pad.t+cH*0.95; // near bottom to show it's negative/tiny
+    ctx.moveTo(pad.l,refY);ctx.lineTo(W-pad.r,refY);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(34,211,238,0.8)';
+    ctx.font='11px DM Mono';ctx.textAlign='right';
+    ctx.fillText('ζ(−1) = −1/12 (zeta regularized)',W-pad.r-5,refY-5);
+  }
+
+  // Legend
+  ctx.font='11px DM Mono';ctx.textAlign='left';
+  if(playMode2==='normal'||playMode2==='both'){
+    ctx.fillStyle='#f43f5e';
+    ctx.fillRect(pad.l,pad.t+5,12,3);
+    ctx.fillText('S(N) = N(N+1)/2 → ∞',pad.l+16,pad.t+12);
+  }
+
+  // Axes
+  ctx.strokeStyle='rgba(148,163,184,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(pad.l,pad.t);ctx.lineTo(pad.l,H-pad.b);ctx.lineTo(W-pad.r,H-pad.b);ctx.stroke();
+}
+
+// ===== QUIZ =====
+const quizData=[
+  {
+    q:"In standard (classical) mathematics, what is 1+2+3+4+⋯?",
+    opts:["Equals −1/12","Equals infinity (diverges)","Equals 0","Equals 1/12"],
+    correct:1,
+    ok:"Correct! The series diverges — partial sums grow without bound. In standard analysis, this series has no finite sum.",
+    fail:"Not quite. In standard mathematics, 1+2+3+⋯ diverges to infinity — the partial sums never settle on a finite value."
+  },
+  {
+    q:"The value −1/12 comes from:",
+    opts:["Adding up 1+2+3+⋯ in the usual way","Analytic continuation of the Riemann zeta function","A mistake in Ramanujan's notebooks","String theory experiments"],
+    correct:1,
+    ok:"Exactly right! ζ(−1) = −1/12 comes from the analytic continuation of ζ(s), not from summing the series directly.",
+    fail:"Close — the correct answer is the analytic continuation of the Riemann zeta function. The series doesn't converge when you try to evaluate it at s=−1 directly."
+  },
+  {
+    q:"Why is the informal derivation (using S₁, S₂, S) not rigorous?",
+    opts:["It uses complex numbers incorrectly","It rearranges and combines divergent series, which isn't valid","The algebra is wrong","Negative fractions can't come from positive numbers"],
+    correct:1,
+    ok:"Yes! The fundamental error is treating divergent series like finite numbers — adding, rearranging, and subtracting them as if they had definite values.",
+    fail:"The key issue is that the derivation rearranges and combines divergent series — operations that are not valid without guarantees of convergence."
+  },
+  {
+    q:"The Casimir effect in physics:",
+    opts:["Disproves the -1/12 result","Has nothing to do with infinite sums","Experimentally confirms predictions that use zeta regularization","Shows that infinity is a physical quantity"],
+    correct:2,
+    ok:"Correct! The Casimir effect — an experimentally measured attractive force between nearby metal plates — is calculated using techniques related to zeta regularization, and the results match experiments.",
+    fail:"The Casimir effect is one of the most important real-world validations: it's an experimentally confirmed physical phenomenon whose calculation involves zeta regularization."
+  }
+];
+
+let quizAnswers={};
+let quizDone=false;
+
+function buildQuiz(){
+  const container=document.getElementById('quizContainer');
+  quizData.forEach((q,qi)=>{
+    const card=document.createElement('div');
+    card.className='quiz-card fade-up';
+    card.innerHTML=`<div class="quiz-q">Q${qi+1}. ${q.q}</div>
+      <div class="quiz-opts">${q.opts.map((o,oi)=>`<button class="quiz-opt" onclick="answerQuiz(${qi},${oi})" id="qo-${qi}-${oi}">${o}</button>`).join('')}</div>
+      <div class="quiz-feedback" id="qf-${qi}"></div>`;
+    container.appendChild(card);
+    observer.observe(card);
+  });
+}
+
+function answerQuiz(qi,oi){
+  if(quizAnswers[qi]!==undefined) return;
+  quizAnswers[qi]=oi;
+  const q=quizData[qi];
+  const isCorrect=oi===q.correct;
+
+  for(let i=0;i<q.opts.length;i++){
+    const btn=document.getElementById(`qo-${qi}-${i}`);
+    if(i===q.correct) btn.classList.add('correct');
+    else if(i===oi&&!isCorrect) btn.classList.add('wrong');
+    btn.disabled=true;
+  }
+
+  const fb=document.getElementById(`qf-${qi}`);
+  fb.className='quiz-feedback show '+(isCorrect?'ok':'fail');
+  fb.textContent=(isCorrect?'✓ ':' ✗ ')+(isCorrect?q.ok:q.fail);
+
+  if(Object.keys(quizAnswers).length===quizData.length){
+    const score=Object.entries(quizAnswers).filter(([qi,oi])=>parseInt(oi)===quizData[qi].correct).length;
+    const scoreEl=document.getElementById('quizScore');
+    scoreEl.classList.add('show');
+    document.getElementById('scoreNum').textContent=`${score}/${quizData.length}`;
+    const msgs=['Keep learning — review the sections above!','Good effort! Re-read the Warning and Reality sections.','Great job! You understand the key concepts.','Perfect! You really get the difference between intuition and rigor!'];
+    document.getElementById('scoreMsg').textContent=msgs[score];
+    scoreEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+}
+
+// ===== INIT =====
+window.addEventListener('load',()=>{
+  setTimeout(drawZeta,100);
+  setTimeout(animateStrings,200);
+  buildQuiz();
+  updatePlayground();
+});
+
+window.addEventListener('resize',()=>{
+  drawZeta();
+  drawPlayground(parseInt(document.getElementById('nSlider').value));
+});
+
+// ===== SMOOTH SCROLL FOR NAV =====
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+</script>
+</body>
+</html>
